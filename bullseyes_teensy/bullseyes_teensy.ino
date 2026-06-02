@@ -26,7 +26,7 @@
 #define SERIAL_BAUD       115200
 #define MAX_PERSONS       1        // one person for now — bump to 4 when ready
 #define PERSON_TIMEOUT_MS 500      // mark person lost after N ms silence
-#define DEBUG             true     // echo parsed telemetry to Serial Monitor
+#define DEBUG             false    // set true to echo telemetry to Serial Monitor
 
 // ── ESP32 SWAP ───────────────────────────────────────────────────────────────
 // When your ESP32 arrives, make two changes:
@@ -84,7 +84,7 @@ static int parse_line(const char *line) {
 
 static void feed_byte(char c) {
 #if DEBUG
-  Serial.write(c);   // raw echo — remove once confirmed working
+  Serial.write(c); 
 #endif
   if (c == '\r') return;
   if (c == '\n') {
