@@ -83,6 +83,9 @@ static int parse_line(const char *line) {
 }
 
 static void feed_byte(char c) {
+#if DEBUG
+  Serial.write(c);   // raw echo — remove once confirmed working
+#endif
   if (c == '\r') return;
   if (c == '\n') {
     lineBuf[lineLen] = '\0';
@@ -133,6 +136,25 @@ void setup() {
 }
 
 void loop() {
-  while (Serial.available()) feed_byte((char)Serial.read());
+  while (Serial.available()) {
+    char c = (char)Serial.read();
+    if (c == 'r') { Serial.println("[RESET]"); SCB_AIRCR = 0x05FA0004; }
+    else feed_byte(c);
+  }
+
   persons_tick();
+
+#if DEBUG
+  // Heartbeat — prints every 2 s so you can confirm the Teensy is alive
+  // even when no web app data is arriving.
+  static uint32_t lastBeat = 0;
+  uint32_t now = millis();
+  if (now - lastBeat >= 2000) {
+    lastBeat = now;
+    Serial.printf("[HEARTBEAT] uptime=%lus  persons=%d  lastPkt=%lums ago\n",
+                  now / 1000,
+                  persons[0].valid ? 1 : 0,
+                  lastPacketMs ? now - lastPacketMs : 0);
+  }
+#endif
 }
